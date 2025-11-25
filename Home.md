@@ -1,4 +1,4 @@
-# Troubleshooting DNS 3
+# Troubleshooting DNS 1
 
 - **Auteur(s)** : Desbeek Lucas
 - **Date** : 24/11/2025
