@@ -7,96 +7,61 @@
 ---
 
 # 1. Bug Report
+- Retour du client : Le directeur se plaint de problèmes de connexions internet ou d'accès au service de l'entreprise.
 
-## Description du système
-*(OS, version, services DNS, rôle des machines...)*
-- 
-- 
+- Le bug est reproductible en utilisant la simulation GNS3 fournie. Pour cela :
 
-## Circonstances d’apparition du bug
-*(Étapes, contexte, commandes menant au problème)*
-- 
-- 
+   - Démarrer le logiciel GNS3 la VM fournie, en s'assurant que cette dernière dispose d'une connectivité Internet.
+   - Démarrer les deux postes clients et les deux serveurs.
+   - Sur le serveur DHCP : lancer la commande "dhcpd -d" dans le répertoire /etc/dhcp/.
+   - Sur le résolveur DNS : lancer la commande "named -g" dans le répertoire /etc/bind/.
 <img width="628" height="441" alt="image" src="https://github.com/user-attachments/assets/2d5e9b51-3a0f-4544-acd0-75adea411692" />
 
-## Bug observé
-*(Résultat obtenu vs résultat attendu)*
-
-<img width="807" height="396" alt="image" src="https://github.com/user-attachments/assets/e5581d7f-23c0-4e75-aa16-d019ef47d9ab" />
-
-<img width="683" height="203" alt="image" src="https://github.com/user-attachments/assets/3f2bb47e-375b-4594-a707-f433f93c9ec0" />
-
+- Pour mettre en évidence le bug, ouvrir une console sur le poste "direction" et simuler une navigation Web via un "ping [www.google.com](http://www.google.com/)" : Le ping échoue.
 
 ---
 
 # 2. Collecte des symptômes
 
-<img width="807" height="396" alt="image" src="https://github.com/user-attachments/assets/e5581d7f-23c0-4e75-aa16-d019ef47d9ab" />
+Pour les symptômes, nous allons procéder couche par couche : Couche réseau, couche transport puis couche applicative.
 
-<img width="683" height="203" alt="image" src="https://github.com/user-attachments/assets/3f2bb47e-375b-4594-a707-f433f93c9ec0" />
+### Connectivité réseau
+Pour vérifier la connectivité Internet, on effectue un ping vers un hôte distant.
 
-<img width="563" height="577" alt="image" src="https://github.com/user-attachments/assets/b71b437e-2ec0-47f6-ac11-ca456b757f24" />
+=> Résultat attendu : reponse de la machine 8.8.8.8 
 
-Pour chaque outil utilisé :
+=> Résultat obtenu : La machine distante (IP 8.8.8.8) a bien répondu aux sondes Ping 
 
-## Outil :
-**Machine utilisée :**  
-**Commande / paramètres :**
+<img width="751" height="266" alt="image" src="https://github.com/user-attachments/assets/5d293352-a008-4d56-bb6a-99d23195c015" />
 
-**Output attendu :**  
-*(Ce qui devrait se produire normalement)*
+Conclusion : le poste du directeur dispose d'une connectivité IP valide
+### couche Transport
+- On vérifie que le serveur DNS est bien à l'écoute sur le port 53 avec netstat : 
+<img width="972" height="333" alt="image" src="https://github.com/user-attachments/assets/4453f679-f74f-4e55-85b1-d9192d7c502b" />
+On constate que le port 53 est bien à l'écoute en TCP et en UDP donc le problème ne vient de là.
 
-**Output obtenu :**  
-*(Copie de l’output ou capture)*
 
-**Analyse / déduction :**  
-*(Comparaison attendu / obtenu + interprétation)*
+### Couche Applicative 
+Comme nous soupçonnons que notre problème vient du DNS, nous allons vérifier la couche applicative : 
 
----
+- Nous allons analyser les trames Wireshark pour essayer d'identifier le problème: 
+<img width="1132" height="172" alt="image" src="https://github.com/user-attachments/assets/a5e3eb33-0ae2-44ed-8470-f6aa43d11d84" />
 
-### Liste des outils utilisables
-- Wireshark  
-- netstat  
-- logs du/des services concernés  
-- ping  
-- traceroute  
-- ip a  
-- dig / nslookup  
-- nmap  
-- affichage fichiers systèmes  
-- etc.
+Nous pouvons constater que le DNS arrive bien à trouver l'adresse de www.google.com mais que qu'il n'arrive pas à localiser le woodytoys.lab.
 
----
+Nous pouvons donc en déduire qu'il y a une erreur au moment de renvoyer l'info au réseau ayant effectuer la requête.
 
-# 3. Identification et description du problème
+Allons maintenant voir dans le fichier de configuration:
+<img width="778" height="296" alt="image" src="https://github.com/user-attachments/assets/9ea1abad-2d7c-4f65-b842-58c744dec872" />
 
-Sur base des indices récoltés dans la section précédente, vous devez pouvoir formuler **une hypothèse expliquant le bug observé**.
+Nous constatons que l'adresse du réseaux indiquer dans le allow-recursion est la mauvaise Adresse. Elle n'est pas censé être 192.168.1.0/24 mais 192.168.0.0/24. L'erreur vient donc de là : le réseaux en question n'a juste pas le droit d'interroger le resolveur.
 
-- Faites une **synthèse des symptômes**.
-- Décrivez **l’hypothèse la plus probable**, en établissant un lien clair entre :
-  - ce qui était attendu,
-  - ce que vous avez obtenu,
-  - les indices observés.
-
-Votre hypothèse doit être logique et étayée.
-
-### Exemple fictif fourni par le professeur (non technique)
-> Mon "bug" est la disparition du chocolat de l'armoire à friandise alors qu'il y avait une tablette complète une heure plus tôt.  
-> J'investigue et récolte un indice : mon fils a du chocolat sur le visage.  
-> Hypothèse : mon fils a mangé le chocolat.  
-> (Le lien entre l’indice et l’hypothèse est évident.)
-
-Sur base de votre hypothèse, identifiez **la configuration probablement incorrecte** (fichiers, services, zones DNS, paramètres…).
-
----
 
 # 4. Proposition de solution
+Le problème peut être régler très rapidement. Il suffit de modifier l'adresse incorrect pas l'adresse du réseaux ( 192.168.1.0 en 192.168.0.0):
+<img width="527" height="296" alt="image" src="https://github.com/user-attachments/assets/217a10d6-7f58-444c-ab5d-33d35b4ef8e0" />
 
-Une fois le problème identifié, il faut **proposer et appliquer la correction**.
+Vérifions maintenant si le problème est résolu après avoir redémarrer le résolveur bien évidement : 
+<img width="823" height="241" alt="image" src="https://github.com/user-attachments/assets/8f259611-355d-4e46-b8ca-30dfc295ed2a" />
 
-## Changements effectués
-*(Modifications apportées au système pour corriger le bug)*  
--
-
-## Validation de la résolution
-Prouvez que le bug est résolu :
+Nous pouvons constater que le ping vers www.google.com passe et que les utilisateurs vont pouvoir à nouveau naviguer sur Internet.
