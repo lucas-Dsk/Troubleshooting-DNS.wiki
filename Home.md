@@ -51,6 +51,7 @@ Nous pouvons constater que le DNS arrive bien à trouver l'adresse de www.google
 
 Nous pouvons donc en déduire qu'il y a une erreur au moment de renvoyer l'info au réseau ayant effectuer la requête.
 
+# 3.identification du problème
 Allons maintenant voir dans le fichier de configuration:
 <img width="778" height="296" alt="image" src="https://github.com/user-attachments/assets/9ea1abad-2d7c-4f65-b842-58c744dec872" />
 
