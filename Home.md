@@ -19,6 +19,8 @@
 
 - Pour mettre en évidence le bug, ouvrir une console sur le poste "direction" et simuler une navigation Web via un "ping [www.google.com](http://www.google.com/)" : Le ping échoue.
 
+<img width="607" height="79" alt="image" src="https://github.com/user-attachments/assets/175aa861-9bb3-4e13-bad6-81d4a7983289" />
+
 ---
 
 # 2. Collecte des symptômes
@@ -35,7 +37,7 @@ Pour vérifier la connectivité Internet, on effectue un ping vers un hôte dist
 <img width="751" height="266" alt="image" src="https://github.com/user-attachments/assets/5d293352-a008-4d56-bb6a-99d23195c015" />
 
 Conclusion : le poste du directeur dispose d'une connectivité IP valide
-### couche Transport
+### Couche Transport
 - On vérifie que le serveur DNS est bien à l'écoute sur le port 53 avec netstat : 
 <img width="972" height="333" alt="image" src="https://github.com/user-attachments/assets/4453f679-f74f-4e55-85b1-d9192d7c502b" />
 On constate que le port 53 est bien à l'écoute en TCP et en UDP donc le problème ne vient de là.
